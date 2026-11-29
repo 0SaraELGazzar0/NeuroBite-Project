@@ -17,11 +17,15 @@ def evaluate_state(game_state):
     # Calculate blocking count
     blocking_count = len(player_recipe & ai_items)
 
+    # Calculate player blocking count
+    player_blocking = len(ai_recipe & player_items)
+
     # Calculate evaluation score
     score = (
         (ai_progress * 10)
         - (player_progress * 10)
         + (blocking_count * 5)
+        - (player_blocking * 5)
     )
 
     return score
