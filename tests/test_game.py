@@ -174,6 +174,33 @@ class TestGame(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_move(self.game_state, "player", "chicken")
 
+def test_fifth_move_rejected(self):
+
+        self.game_state["player_moves"] = 4
+
+        with self.assertRaises(ValueError):
+            make_move(self.game_state, "player", "chicken")
+
+    def test_shared_ingredient_ai(self):
+
+        self.game_state["player_recipe"]["ingredients"] = (
+            "chicken", "rice", "garlic"
+        )
+
+        self.game_state["ai_recipe"]["ingredients"] = (
+            "pasta", "milk", "garlic"
+        )
+
+        self.game_state["table"].append("garlic")
+
+        self.game_state["current_turn"] = "ai"
+
+        make_move(self.game_state, "ai", "garlic")
+
+        self.assertIn("garlic", self.game_state["ai_items"])
+        self.assertNotIn("garlic", self.game_state["table"])
+        self.assertEqual(self.game_state["ai_moves"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
