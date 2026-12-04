@@ -1,15 +1,51 @@
+
 import copy
 import time
 
 from src.Game.algorithms.evaluation import evaluate_state
 from src.Game.game import make_move
+from src.Data.data import GAME_RECIPES
 
 MAX_MOVES = 4
+WIN_SCORE = 1000
+
+
+def estimate_player_recipe(game_state):
+    ai_recipe = set(game_state["ai_recipe"]["ingredients"])
+    player_items = set(game_state["player_items"])
+
+    best = set()
+    best_overlap = -1
+
+    for recipe in GAME_RECIPES:
+        ingredients = set(recipe["ingredients"])
+        if ingredients == ai_recipe:
+            continue
+        overlap = len(ingredients & player_items)
+        if overlap > best_overlap:
+            best = ingredients
+            best_overlap = overlap
+
+    return best
+
+
+def evaluate_with_estimate(game_state):
+    guessed = dict(game_state)
+    guessed["player_recipe"] = {"ingredients": estimate_player_recipe(game_state)}
+    return evaluate_state(guessed)
 
 
 def minimax(game_state, depth, alpha, beta, maximizing):
-    if game_state["game_over"] or depth == 0:
-        return evaluate_state(game_state)
+    if game_state["game_over"]:
+        winner = game_state.get("winner")
+        if winner == "ai":
+            return WIN_SCORE
+        if winner == "player":
+            return -WIN_SCORE
+        return 0
+
+    if depth <= 0:
+        return evaluate_with_estimate(game_state)
 
     if maximizing:
         best = float("-inf")
@@ -75,3 +111,4 @@ def get_ai_move(game_state, algo="minimax", depth=None):
         "chosen_item": best_item,
         "time_ms": time_ms,
     }
+
