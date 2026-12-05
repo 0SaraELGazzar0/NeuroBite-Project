@@ -184,14 +184,6 @@ GAME_INGREDIENTS = [
 # Each uses 3 DIFFERENT ingredients from GAME_INGREDIENTS; many share ingredients on purpose,
 # so grabbing one item can both help you AND block the opponent.
 GAME_RECIPES = [
-    {"name": "Spaghetti Pomodoro", "ingredients": ("pasta", "tomato", "garlic")},
-    {"name": "Cheese Pizza",       "ingredients": ("flour", "tomato", "cheese")},
-    {"name": "Chicken Rice",       "ingredients": ("chicken", "rice", "water")},
-    {"name": "Beef Potato Plate",  "ingredients": ("beef", "potato", "garlic")},
-    {"name": "Mac and Cheese",     "ingredients": ("pasta", "milk", "cheese")},
-    {"name": "Omelette",           "ingredients": ("eggs", "cheese", "milk")},
-    {"name": "Fresh Dough",        "ingredients": ("flour", "water", "eggs")},
-    {"name": "Chicken Potato",     "ingredients": ("chicken", "potato", "garlic")},
     {"name": "Spaghetti Pomodoro",  "ingredients": ("pasta", "tomato", "garlic")},
     {"name": "Cheese Pizza",        "ingredients": ("flour", "tomato", "cheese")},
     {"name": "Chicken Rice",        "ingredients": ("chicken", "rice", "water")},
