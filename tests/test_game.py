@@ -10,7 +10,6 @@ from src.Game.game import (
 class TestGame(unittest.TestCase):
 
     def setUp(self):
-
         self.game_state = {
             "player_recipe": {
                 "ingredients": ("chicken", "rice", "water")
@@ -34,7 +33,6 @@ class TestGame(unittest.TestCase):
 
     # Test 1: Create game state
     def test_create_game_state(self):
-
         game = create_game_state()
 
         self.assertEqual(len(game["table"]), 8)
@@ -48,7 +46,6 @@ class TestGame(unittest.TestCase):
 
     # Test 2: Valid move
     def test_valid_move(self):
-
         make_move(self.game_state, "player", "chicken")
 
         self.assertNotIn("chicken", self.game_state["table"])
@@ -59,19 +56,16 @@ class TestGame(unittest.TestCase):
 
     # Test 3: Invalid item
     def test_invalid_item(self):
-
         with self.assertRaises(ValueError):
             make_move(self.game_state, "player", "pizza")
 
     # Test 4: Wrong turn
     def test_wrong_turn(self):
-
         with self.assertRaises(ValueError):
             make_move(self.game_state, "ai", "pasta")
 
     # Test 5: Immediate win
     def test_immediate_win(self):
-
         make_move(self.game_state, "player", "chicken")
         make_move(self.game_state, "ai", "pasta")
 
@@ -85,7 +79,6 @@ class TestGame(unittest.TestCase):
 
     # Test 6: Determine winner by progress
     def test_winner_by_progress(self):
-
         self.game_state["player_items"] = ["chicken", "rice"]
         self.game_state["ai_items"] = ["pasta"]
 
@@ -95,7 +88,6 @@ class TestGame(unittest.TestCase):
 
     # Test 7: Determine winner by blocking
     def test_winner_by_blocking(self):
-
         self.game_state["player_items"] = ["chicken", "pasta"]
         self.game_state["ai_items"] = ["milk"]
 
@@ -105,7 +97,6 @@ class TestGame(unittest.TestCase):
 
     # Test 8: Draw
     def test_draw(self):
-
         self.game_state["player_items"] = [
             "chicken", "rice", "pasta", "tomato"
         ]
@@ -120,7 +111,6 @@ class TestGame(unittest.TestCase):
 
     # Test 9: Shared ingredient
     def test_shared_ingredient(self):
-
         self.game_state["player_recipe"]["ingredients"] = (
             "chicken", "rice", "garlic"
         )
@@ -128,6 +118,8 @@ class TestGame(unittest.TestCase):
         self.game_state["ai_recipe"]["ingredients"] = (
             "pasta", "milk", "garlic"
         )
+
+        self.game_state["table"].append("garlic")
 
         make_move(self.game_state, "player", "garlic")
 
@@ -137,7 +129,6 @@ class TestGame(unittest.TestCase):
 
     # Test 10: Neutral ingredient
     def test_neutral_ingredient(self):
-
         make_move(self.game_state, "player", "tomato")
 
         self.assertIn("tomato", self.game_state["player_items"])
@@ -150,7 +141,6 @@ class TestGame(unittest.TestCase):
 
     # Test 11: Game ends after all moves
     def test_game_ends_after_all_moves(self):
-
         make_move(self.game_state, "player", "chicken")
         make_move(self.game_state, "ai", "milk")
 
@@ -168,21 +158,20 @@ class TestGame(unittest.TestCase):
 
     # Test 12: Move after game over
     def test_move_after_game_over(self):
-
         self.game_state["game_over"] = True
 
         with self.assertRaises(ValueError):
             make_move(self.game_state, "player", "chicken")
 
-def test_fifth_move_rejected(self):
-
+    # Test 13: Fifth move rejected
+    def test_fifth_move_rejected(self):
         self.game_state["player_moves"] = 4
 
         with self.assertRaises(ValueError):
             make_move(self.game_state, "player", "chicken")
 
+    # Test 14: Shared ingredient for AI
     def test_shared_ingredient_ai(self):
-
         self.game_state["player_recipe"]["ingredients"] = (
             "chicken", "rice", "garlic"
         )
@@ -192,7 +181,6 @@ def test_fifth_move_rejected(self):
         )
 
         self.game_state["table"].append("garlic")
-
         self.game_state["current_turn"] = "ai"
 
         make_move(self.game_state, "ai", "garlic")
@@ -204,3 +192,5 @@ def test_fifth_move_rejected(self):
 
 if __name__ == "__main__":
     unittest.main()
+
+    
