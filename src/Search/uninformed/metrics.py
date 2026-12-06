@@ -35,31 +35,40 @@ class SearchTracker:
                 tracemalloc.stop()
 
     def build_result(self, dish, steps, cost, chart):
-        self.stop()
-        return {
-            "algorithm": self.algo,
-            "goal_dish": dish,
-            "steps": steps,
-            "total_cost": cost,
-            "path_length": len(steps),
-            "nodes_explored": self.explored,
-            "nodes_generated": self.generated,
-            "max_frontier": self.max_frontier,
-            "peak_memory_kb": round(self._peak_bytes / 1024, 2),
-            "time_ms": round(self._elapsed * 1000, 3),
-            "tree_edges": self.edges,
-            "graphviz_chart": chart,
-        }
+     self.stop()
+
+     solved = dish is not None
+     return {
+         "algorithm": self.algo,
+         "status": "success" if solved else "failure",
+         "goal_dish": dish,
+         "steps": steps,
+         "total_cost": cost if solved else None,
+         "path_length": len(steps),
+         "nodes_explored": self.explored,
+         "nodes_generated": self.generated,
+         "max_frontier": self.max_frontier,
+         "peak_memory_kb": round(self._peak_bytes / 1024, 2),
+         "time_ms": round(self._elapsed * 1000, 3),
+         "tree_edges": self.edges,
+         "graphviz_chart": chart,
+     }
 
 
 def compare_algorithms(ucs_res, astar_res):
     u_cost = ucs_res.get("total_cost")
     a_cost = astar_res.get("total_cost")
-    both_solved = (u_cost is not None) and (a_cost is not None)
+
+    both_solved = (
+        ucs_res.get("goal_dish") is not None
+        and astar_res.get("goal_dish") is not None
+    )
 
     u_nodes = ucs_res.get("nodes_explored", 0)
     a_nodes = astar_res.get("nodes_explored", 0)
+
     saved = u_nodes - a_nodes
+
     pct = round((saved / u_nodes) * 100, 1) if u_nodes > 0 else 0.0
 
     return {

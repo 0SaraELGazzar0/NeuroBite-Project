@@ -48,7 +48,25 @@ def build_search_tree(edges, win_edges, start_lbl, goal_lbl, node_info, algo):
         return None
 
     algo_upper = str(algo).upper()
-    dot = graphviz.Digraph(name=f"{algo_upper}_Search_Tree")
+
+    win_set = {(u, v) for u, v in win_edges}
+
+    winning = [
+        edge for edge in edges
+        if (edge[0], edge[1]) in win_set
+    ]
+
+    other = [
+        edge for edge in edges
+        if (edge[0], edge[1]) not in win_set
+    ]
+
+    edges = winning + other[:max(0, 150 - len(winning))]
+
+    dot = graphviz.Digraph(
+        name=f"{algo_upper}_Search_Tree"
+    )
+
     dot.attr(
         rankdir="TB",
         bgcolor="#0F172A",
@@ -57,6 +75,7 @@ def build_search_tree(edges, win_edges, start_lbl, goal_lbl, node_info, algo):
         ranksep="0.55",
         fontname="Arial",
     )
+
     dot.attr(
         "node",
         shape="box",
@@ -65,6 +84,7 @@ def build_search_tree(edges, win_edges, start_lbl, goal_lbl, node_info, algo):
         fontcolor="#F8FAFC",
         penwidth="1.5",
     )
+
     dot.attr(
         "edge",
         fontname="Arial",
@@ -73,32 +93,49 @@ def build_search_tree(edges, win_edges, start_lbl, goal_lbl, node_info, algo):
         color="#475569",
     )
 
-    win_set = {(u, v) for u, v in win_edges}
     win_nodes = {start_lbl}
-    for u, v in win_edges:
+
+    for u, v in win_set:
         win_nodes.add(u)
         win_nodes.add(v)
 
     all_nodes = {start_lbl}
+
     for u, v, _ in edges:
         all_nodes.add(u)
         all_nodes.add(v)
+
     if goal_lbl:
         all_nodes.add(goal_lbl)
 
-    node_ids = {lbl: f"n{idx}" for idx, lbl in enumerate(sorted(all_nodes))}
+    node_ids = {
+        lbl: f"n{idx}"
+        for idx, lbl in enumerate(sorted(all_nodes))
+    }
 
     for lbl in sorted(all_nodes):
         nid = node_ids[lbl]
         info = node_info.get(lbl, {})
-        if lbl == start_lbl:
-            role, fill, border = "START FRIDGE", "#1D4ED8", "#60A5FA"
-        elif lbl == goal_lbl:
-            role, fill, border = "GOAL REACHED", "#15803D", "#4ADE80"
+
+        if lbl == goal_lbl:
+            role = "GOAL REACHED"
+            fill = "#15803D"
+            border = "#4ADE80"
+
+        elif lbl == start_lbl:
+            role = "START FRIDGE"
+            fill = "#1D4ED8"
+            border = "#60A5FA"
+
         elif lbl in win_nodes:
-            role, fill, border = "OPTIMAL STEP", "#0F766E", "#2DD4BF"
+            role = "SOLUTION STEP"
+            fill = "#0F766E"
+            border = "#2DD4BF"
+
         else:
-            role, fill, border = "EXPLORED", "#1E293B", "#475569"
+            role = "EXPLORED"
+            fill = "#1E293B"
+            border = "#475569"
 
         dot.node(
             nid,
@@ -109,6 +146,7 @@ def build_search_tree(edges, win_edges, start_lbl, goal_lbl, node_info, algo):
 
     for u, v, action_lbl in edges:
         is_win = (u, v) in win_set
+
         dot.edge(
             node_ids[u],
             node_ids[v],
@@ -118,4 +156,4 @@ def build_search_tree(edges, win_edges, start_lbl, goal_lbl, node_info, algo):
             penwidth="2.4" if is_win else "1.1",
         )
 
-    return dot 
+    return dot

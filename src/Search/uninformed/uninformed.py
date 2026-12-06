@@ -1,42 +1,16 @@
-"""
-uninformed.py  --  AI Smart Kitchen & MasterChef  (Owner: Squad 1, Task C)
-==========================================================================
-Implements three uninformed search algorithms on the Smart Fridge state space:
-
-    DFS  - Depth-First Search   : explores as deep as possible along each branch.
-    BFS  - Breadth-First Search : finds the dish reachable in the fewest rule steps.
-    DLS  - Depth-Limited Search : like DFS but stops at a user-chosen depth limit.
-
-Public API (must not change - app.py depends on this exact signature):
-
-    run_search(initial_ingredients, algorithm, depth_limit=3) -> dict
-"""
-
-import sys
-import os
 from collections import deque
+from src.Search.validation import validate_search_state
 
-# ---------------------------------------------------------------------------
-# Resolve import paths so this file works whether run directly or imported
-# from app.py (which lives two levels up).
-# ---------------------------------------------------------------------------
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_PROJECT_ROOT = os.path.abspath(os.path.join(_HERE, "..", ".."))
-_DATA_DIR = os.path.join(_PROJECT_ROOT, "Data")
-
-for _path in (_PROJECT_ROOT, _DATA_DIR):
-    if _path not in sys.path:
-        sys.path.insert(0, _path)
-
-from data import (
+from src.Data.data import (
     to_state,
     get_applicable_rules,
     apply_rule,
     is_goal,
     get_goal_dishes_in_state,
 )
-from Search.uninformed.metrics import SearchTracker
-from Search.uninformed.visualizer import build_search_tree, state_label
+
+from src.Search.uninformed.metrics import SearchTracker
+from src.Search.uninformed.visualizer import build_search_tree, state_label
 
 
 # ---------------------------------------------------------------------------
@@ -113,7 +87,7 @@ def _dfs(initial_state: frozenset):
             goal_dish = get_goal_dishes_in_state(state)[0]
             steps, total_cost, win_edges = _reconstruct_path(came_from, state)
             chart = build_search_tree(
-                tracker.edges[:150], win_edges, start_lbl, curr_lbl, node_info, "DFS"
+                tracker.edges, win_edges, start_lbl, curr_lbl, node_info, "DFS"
             )
             return tracker.build_result(goal_dish, steps, total_cost, chart)
 
@@ -137,7 +111,7 @@ def _dfs(initial_state: frozenset):
 
     tracker.stop()
     chart = build_search_tree(
-        tracker.edges[:150], set(), start_lbl, None, node_info, "DFS"
+        tracker.edges, set(), start_lbl, None, node_info, "DFS"
     )
     return tracker.build_result(None, [], 0, chart)
 
@@ -172,7 +146,7 @@ def _bfs(initial_state: frozenset):
             goal_dish = get_goal_dishes_in_state(state)[0]
             steps, total_cost, win_edges = _reconstruct_path(came_from, state)
             chart = build_search_tree(
-                tracker.edges[:150], win_edges, start_lbl, curr_lbl, node_info, "BFS"
+                tracker.edges, win_edges, start_lbl, curr_lbl, node_info, "BFS"
             )
             return tracker.build_result(goal_dish, steps, total_cost, chart)
 
@@ -196,7 +170,7 @@ def _bfs(initial_state: frozenset):
 
     tracker.stop()
     chart = build_search_tree(
-        tracker.edges[:150], set(), start_lbl, None, node_info, "BFS"
+        tracker.edges, set(), start_lbl, None, node_info, "BFS"
     )
     return tracker.build_result(None, [], 0, chart)
 
@@ -207,24 +181,30 @@ def _bfs(initial_state: frozenset):
 
 def _dls(initial_state: frozenset, depth_limit: int):
     """
-    Depth-Limited Search.
-
-    Identical to DFS but stops expanding a branch once `depth_limit`
-    rule applications have been made. Uses `best_depth` so shallower
-    shortcuts can re-expand states previously seen via deeper detours.
+    Depth-Limited Search with shallower state revisiting
+    and explicit cutoff detection.
     """
     tracker = SearchTracker("DLS")
     start_lbl = state_label(initial_state)
-    node_info = {start_lbl: {"state": initial_state, "g": 0, "depth": 0}}
+
+    node_info = {
+        start_lbl: {
+            "state": initial_state,
+            "g": 0,
+            "depth": 0
+        }
+    }
 
     came_from = {initial_state: None}
     stack = [(initial_state, 0)]
     best_depth = {initial_state: 0}
     seen_edges = set()
+    cutoff_children = set()
 
     while stack:
         tracker.update_frontier(len(stack))
         state, depth = stack.pop()
+
         if depth > best_depth[state]:
             continue
 
@@ -233,14 +213,36 @@ def _dls(initial_state: frozenset, depth_limit: int):
 
         if is_goal(state):
             tracker.stop()
+
             goal_dish = get_goal_dishes_in_state(state)[0]
-            steps, total_cost, win_edges = _reconstruct_path(came_from, state)
-            chart = build_search_tree(
-                tracker.edges[:150], win_edges, start_lbl, curr_lbl, node_info, "DLS"
+
+            steps, total_cost, win_edges = _reconstruct_path(
+                came_from, state
             )
-            return tracker.build_result(goal_dish, steps, total_cost, chart)
+
+            chart = build_search_tree(
+                tracker.edges,
+                win_edges,
+                start_lbl,
+                curr_lbl,
+                node_info,
+                "DLS"
+            )
+
+            result = tracker.build_result(
+                goal_dish, steps, total_cost, chart
+            )
+
+            result["status"] = "success"
+            return result
 
         if depth >= depth_limit:
+            for rule in get_applicable_rules(state):
+                child = apply_rule(state, rule)
+
+                if child not in best_depth:
+                    cutoff_children.add(child)
+
             continue
 
         curr_g = node_info[curr_lbl]["g"]
@@ -257,22 +259,47 @@ def _dls(initial_state: frozenset, depth_limit: int):
                 tracker.generated += 1
                 nxt_lbl = state_label(child)
                 new_cost = curr_g + rule["cost"]
+
                 node_info[nxt_lbl] = {
                     "state": child,
                     "g": new_cost,
-                    "depth": child_depth,
+                    "depth": child_depth
                 }
-                rule_label = f"{rule.get('name', rule['action'])} (+{rule['cost']}m)"
+
+                rule_label = (
+                    f"{rule.get('name', rule['action'])}"
+                    f" (+{rule['cost']}m)"
+                )
+
                 edge_key = (curr_lbl, nxt_lbl, rule_label)
+
                 if edge_key not in seen_edges:
                     seen_edges.add(edge_key)
-                    tracker.add_edge(curr_lbl, nxt_lbl, rule_label)
+                    tracker.add_edge(
+                        curr_lbl, nxt_lbl, rule_label
+                    )
 
     tracker.stop()
+
     chart = build_search_tree(
-        tracker.edges[:150], set(), start_lbl, None, node_info, "DLS"
+        tracker.edges,
+        set(),
+        start_lbl,
+        None,
+        node_info,
+        "DLS"
     )
-    return tracker.build_result(None, [], 0, chart)
+
+    result = tracker.build_result(None, [], None, chart)
+
+    unexplored = cutoff_children - best_depth.keys()
+
+    result["status"] = "cutoff" if unexplored else "failure"
+
+    return result
+
+
+
 
 
 # ---------------------------------------------------------------------------
@@ -289,29 +316,55 @@ def run_search(initial_ingredients: list, algorithm: str, depth_limit: int = 3) 
         raise ValueError(
             f"Unknown algorithm '{algorithm}'. Choose from: 'DFS', 'BFS', 'DLS'."
         )
-    if algo == "DLS" and depth_limit < 1:
-        raise ValueError(f"depth_limit must be >= 1, got {depth_limit}")
 
-    initial_state = to_state(initial_ingredients)
+    if algo == "DLS":
+        if type(depth_limit) is not int or depth_limit < 1:
+            raise ValueError("depth_limit must be a positive integer")
 
-    # Edge case: empty or unrecognized ingredient list
-    if not initial_ingredients or not initial_state:
-        return _empty_tracked_result(algo)
+    initial_state = validate_search_state(initial_ingredients)
+
+    # Edge case: empty ingredient list
+    if not initial_state:
+        result = _empty_tracked_result(algo)
+
+        if algo == "DLS":
+            result["status"] = "failure"
+
+        return result
 
     # Early exit: initial state is already a goal
     if is_goal(initial_state):
         tracker = SearchTracker(algo)
         start_lbl = state_label(initial_state)
-        node_info = {start_lbl: {"state": initial_state, "g": 0, "depth": 0}}
+
+        node_info = {
+            start_lbl: {
+                "state": initial_state,
+                "g": 0,
+                "depth": 0
+            }
+        }
+
         dish = get_goal_dishes_in_state(initial_state)[0]
         tracker.stop()
-        chart = build_search_tree([], set(), start_lbl, start_lbl, node_info, algo)
-        return tracker.build_result(dish, [], 0, chart)
+
+        chart = build_search_tree(
+            [], set(), start_lbl, start_lbl, node_info, algo
+        )
+
+        result = tracker.build_result(dish, [], 0, chart)
+
+        if algo == "DLS":
+            result["status"] = "success"
+
+        return result
 
     if algo == "DFS":
         return _dfs(initial_state)
+
     elif algo == "BFS":
         return _bfs(initial_state)
+
     else:
         return _dls(initial_state, depth_limit)
 
