@@ -1,5 +1,20 @@
 # Visual Studio
 .vs/
+
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Generated search files
 src/search_tree
+
+# Virtual environments
+venv/
+.venv/
+
+# Pytest cache
+.pytest_cache/
+
+# IDE files
+.idea/
+.vscode/
