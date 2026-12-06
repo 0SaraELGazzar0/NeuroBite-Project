@@ -180,6 +180,7 @@ GAME_INGREDIENTS = [
     "milk", "rice", "chicken", "potato",
 ]
 
+
 # Secret 3-ingredient recipes the player / AI can be dealt (24 recipes).
 # Each uses 3 DIFFERENT ingredients from GAME_INGREDIENTS; many share ingredients on purpose,
 # so grabbing one item can both help you AND block the opponent.
@@ -209,6 +210,8 @@ GAME_RECIPES = [
     {"name": "Chicken Soup",        "ingredients": ("chicken", "water", "potato")},
     {"name": "Cheese Pasta Bake",   "ingredients": ("pasta", "cheese", "tomato")},
 ]
+
+
 GAME_TABLE_SIZE = 8
 GAME_RECIPE_SIZE = 3
 
@@ -286,6 +289,8 @@ def validate_data():
         "Duplicate game recipe (same 3 ingredients)"
     for g in GAME_RECIPES:
         assert len(set(g["ingredients"])) == GAME_RECIPE_SIZE, f"Game recipe {g['name']}: ingredients must be 3 different items"
+
+
 
     # edge case: ingredients that can form NO dish
     assert not _reachable_dishes(["water", "oil"]), "water+oil should not form any dish"

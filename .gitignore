@@ -1,0 +1,5 @@
+# Visual Studio
+.vs/
+__pycache__/
+*.py[cod]
+src/search_tree
