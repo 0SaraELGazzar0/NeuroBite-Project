@@ -1,5 +1,3 @@
-
-
 import unittest
 
 from src.Game.algorithms.evaluation import evaluate_state
