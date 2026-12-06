@@ -685,39 +685,29 @@ def run_mcts(game_state, iterations=100):
     if not ai_info["table"]:
         return None
 
-    # --------------------------------------------------------
-    # Check for an immediate AI win before running MCTS.
-    # This does not require knowing the player's hidden recipe.
-    # --------------------------------------------------------
+    # Check for an immediate recipe completion
+    # using only information available to the AI.
+
+    required_items = set(
+        ai_info["ai_recipe"]["ingredients"]
+    )
+
+    collected_items = set(ai_info["ai_items"])
 
     for action in ai_info["table"]:
-
-        test_state = copy_game_state(game_state)
-
-        make_move(
-            test_state,
-            "ai",
-            action,
-        )
-
-        if (
-            test_state["game_over"]
-            and test_state["winner"] == "ai"
+        if required_items.issubset(
+            collected_items | {action}
         ):
             return action
 
-    # --------------------------------------------------------
-    # Check whether at least one hidden recipe is possible.
-    # --------------------------------------------------------
+    # Validate possible hidden recipes
 
     if not get_possible_player_recipes(ai_info):
         raise ValueError(
             "No possible hidden player recipe found!"
         )
 
-    # --------------------------------------------------------
-    # Run MCTS.
-    # --------------------------------------------------------
+    # Run MCTS
 
     root = MCTSNode(ai_info)
 
@@ -727,8 +717,8 @@ def run_mcts(game_state, iterations=100):
     if not root.action_stats:
         return None
 
-    # Prefer the most visited action.
-    # Use average AI reward as a tie-breaker.
+    # Select the most visited action
+
     best_action = max(
         root.action_stats,
         key=lambda action: (

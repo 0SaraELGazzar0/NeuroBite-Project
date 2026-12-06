@@ -11,22 +11,20 @@ WIN_SCORE = 1000
 
 
 def estimate_player_recipe(game_state, search_after=False):
-    """
-    Estimate the opponent's hidden recipe using visible information.
-    """
 
-    ai_recipe = set(game_state["ai_recipe"]["ingredients"])
+    ai_recipe = set(
+        game_state["ai_recipe"]["ingredients"]
+    )
+
     player_items = set(game_state["player_items"])
 
-    # Reconstruct the original table
     original_table = (
         set(game_state["table"])
         | player_items
         | set(game_state["ai_items"])
     )
 
-    # Find the AI recipe index
-    ai_recipe_index = next(
+    ai_index = next(
         (
             index
             for index, recipe in enumerate(GAME_RECIPES)
@@ -35,49 +33,38 @@ def estimate_player_recipe(game_state, search_after=False):
         None
     )
 
-    if ai_recipe_index is None:
+    if ai_index is None:
         return set()
 
-    # Select possible opponent recipes
     if search_after:
-        candidate_recipes = GAME_RECIPES[ai_recipe_index + 1:]
+        candidates = GAME_RECIPES[ai_index + 1:]
     else:
-        candidate_recipes = GAME_RECIPES[:ai_recipe_index]
+        candidates = GAME_RECIPES[:ai_index]
 
-    best = set()
+    best_recipe = set()
     best_overlap = -1
 
-    for recipe in candidate_recipes:
+    for recipe in candidates:
+
         ingredients = set(recipe["ingredients"])
 
-        # Ignore impossible recipes
         if not ingredients.issubset(original_table):
+            continue
+
+        # A completed recipe is impossible in an ongoing game
+        if (
+            not game_state.get("game_over", False)
+            and ingredients.issubset(player_items)
+        ):
             continue
 
         overlap = len(ingredients & player_items)
 
         if overlap > best_overlap:
-            best = ingredients
             best_overlap = overlap
+            best_recipe = ingredients
 
-    return best
-
-
-def evaluate_with_estimate(game_state, search_after=False):
-    """
-    Evaluate the state using an estimated opponent recipe.
-    """
-
-    guessed = copy.deepcopy(game_state)
-
-    guessed["player_recipe"] = {
-        "ingredients": estimate_player_recipe(
-            game_state,
-            search_after
-        )
-    }
-
-    return evaluate_state(guessed)
+    return best_recipe
 
 
 def minimax(
