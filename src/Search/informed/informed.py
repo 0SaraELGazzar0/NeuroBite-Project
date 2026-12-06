@@ -1,20 +1,8 @@
-import os
-import sys
+from src.Data.data import DISH_RAW_REQUIREMENTS, GOAL_DISHES, RULES
 
-SRC_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
-
-from Data.data import DISH_RAW_REQUIREMENTS, GOAL_DISHES, RULES
-
-try:
-    from .heuristic import heuristic, make_heuristic
-    from .metrics import compare_algorithms
-    from .search_core import best_first_search
-except ImportError:
-    from heuristic import heuristic, make_heuristic
-    from metrics import compare_algorithms
-    from search_core import best_first_search
+from src.Search.informed.heuristic import heuristic, make_heuristic
+from src.Search.informed.metrics import compare_algorithms
+from src.Search.informed.search_core import best_first_search
 
 __all__ = [
     "uniform_cost_search",

@@ -1,29 +1,4 @@
-"""
-heuristic.py -- the A* heuristic, built directly from the RULES.
-
-Idea (like estimating cooking time before you start):
-    For every item we do NOT hold yet, find the cheapest way to make it
-    (cheapest rule + the cheapest way to make that rule's missing inputs...).
-    h(state) = the cheapest such total over all goal dishes.
-
-Why it never over-estimates (admissible):
-    * an item that is missing can only appear by applying a rule that outputs it
-    * every item is consumed by at most one rule, so the sub-recipes of two
-      different inputs never share a step -> their costs just add up
-    * we always take the cheapest rule for each item
-    So the real cost can only be equal or higher.
-
-h = inf means "dead end": something is missing and no rule can ever make it,
-so A* does not even put that state in the queue.
-"""
-import os
-import sys
-
-SRC_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
-
-from Data.data import GOAL_DISHES, RULES
+from src.Data.data import GOAL_DISHES, RULES
 
 INF = float("inf")
 

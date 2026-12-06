@@ -1,20 +1,9 @@
 import heapq
-import os
-import sys
 from itertools import count
 
-SRC_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
-
-from Data.data import apply_rule
-
-try:
-    from .metrics import SearchTracker
-    from .visualizer import build_search_tree, state_label
-except ImportError:
-    from metrics import SearchTracker
-    from visualizer import build_search_tree, state_label
+from src.Data.data import apply_rule
+from src.Search.informed.metrics import SearchTracker
+from src.Search.informed.visualizer import build_search_tree, state_label
 
 INF = float("inf")
 MAX_GRAPH_EDGES = 150

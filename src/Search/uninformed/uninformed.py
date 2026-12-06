@@ -1,42 +1,15 @@
-"""
-uninformed.py  --  AI Smart Kitchen & MasterChef  (Owner: Squad 1, Task C)
-==========================================================================
-Implements three uninformed search algorithms on the Smart Fridge state space:
-
-    DFS  - Depth-First Search   : explores as deep as possible along each branch.
-    BFS  - Breadth-First Search : finds the dish reachable in the fewest rule steps.
-    DLS  - Depth-Limited Search : like DFS but stops at a user-chosen depth limit.
-
-Public API (must not change - app.py depends on this exact signature):
-
-    run_search(initial_ingredients, algorithm, depth_limit=3) -> dict
-"""
-
-import sys
-import os
 from collections import deque
 
-# ---------------------------------------------------------------------------
-# Resolve import paths so this file works whether run directly or imported
-# from app.py (which lives two levels up).
-# ---------------------------------------------------------------------------
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_PROJECT_ROOT = os.path.abspath(os.path.join(_HERE, "..", ".."))
-_DATA_DIR = os.path.join(_PROJECT_ROOT, "Data")
-
-for _path in (_PROJECT_ROOT, _DATA_DIR):
-    if _path not in sys.path:
-        sys.path.insert(0, _path)
-
-from data import (
+from src.Data.data import (
     to_state,
     get_applicable_rules,
     apply_rule,
     is_goal,
     get_goal_dishes_in_state,
 )
-from Search.uninformed.metrics import SearchTracker
-from Search.uninformed.visualizer import build_search_tree, state_label
+
+from src.Search.uninformed.metrics import SearchTracker
+from src.Search.uninformed.visualizer import build_search_tree, state_label
 
 
 # ---------------------------------------------------------------------------
