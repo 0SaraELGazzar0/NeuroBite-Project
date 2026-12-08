@@ -1,0 +1,15 @@
+# NeuroBite theme (colours taken from the Stitch design: DESIGN.md / code.html).
+# Streamlit reads this automatically when you run:  streamlit run app.py
+[theme]
+base = "light"
+primaryColor = "#D9531E"
+backgroundColor = "#F7F5EE"
+secondaryBackgroundColor = "#F0EDE4"
+textColor = "#183029"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
